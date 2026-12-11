@@ -24,8 +24,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/buku/create', [BukuController::class, 'create'])->name('buku.create');
     Route::post('/buku', [BukuController::class, 'store'])->name('buku.store'); // store
     Route::get('/buku/{id}', [BukuController::class, 'show']);
-    Route::get('/buku/{id}/edit', [BukuController::class, 'edit'])->name('buku.edit');
-    Route::put('/buku/{buku}', [BukuController::class, 'update']);
+    Route::get('/buku/{buku}/edit', [BukuController::class, 'edit'])->name('buku.edit');
+    Route::put('/buku/{buku}', [BukuController::class, 'update'])->name('buku.update');
+    Route::get('/buku/{buku}/cover/download', [BukuController::class, 'downloadCover'])->name('buku.cover.download');
     Route::delete('/buku/{buku}', [BukuController::class, 'destroy'])->name('buku.destroy');
 
     // Route untuk menampilkan halaman tentang kami
