@@ -1,8 +1,9 @@
 <?php
 
 namespace Database\Seeders;
-use App\Models\Genre;
+
 use App\Models\Buku;
+use App\Models\Genre;
 use Illuminate\Database\Seeder;
 
 class BukuSeeder extends Seeder
@@ -12,14 +13,7 @@ class BukuSeeder extends Seeder
      */
     public function run(): void
     {
-        $horor = Genre::firstOrCreate([
-            'name' => 'horor',]);
-        
-        $comedy = Genre::firstOrCreate([
-            'name' => 'comedy',
-]);
-        /** @var array<int, array{judul: string, harga: int, deskripsi: string}> $books */
-        $hororBooks = [
+        $bukuEntries = [
             ['judul' => 'Laskar Pelangi', 'harga' => 85000, 'deskripsi' => 'Ikal dan teman-temannya berjuang mempertahankan sekolah sederhana di Belitung bersama guru mereka, Bu Muslimah.'],
             ['judul' => 'Bumi Manusia', 'harga' => 95000, 'deskripsi' => 'Minke, pemuda pribumi terpelajar pada masa kolonial, menghadapi ketidakadilan sosial dan hubungan rumit dengan Annelies.'],
             ['judul' => 'Filosofi Teras', 'harga' => 86400, 'deskripsi' => 'Henry Manampiring memperkenalkan Stoisisme dan penerapannya untuk mengelola emosi serta menghadapi hal-hal di luar kendali.'],
@@ -51,8 +45,6 @@ class BukuSeeder extends Seeder
             ['judul' => 'Kambing dan Hujan', 'harga' => 89000, 'deskripsi' => 'Persahabatan dan kisah cinta dua anak muda diuji oleh perbedaan tradisi keagamaan di desa mereka.'],
             ['judul' => 'Keluarga Cemara', 'harga' => 80000, 'deskripsi' => 'Keluarga Abah harus memulai hidup baru setelah kehilangan harta, sambil menjaga kebersamaan di tengah kesulitan ekonomi.'],
             ['judul' => 'Orang-Orang Biasa', 'harga' => 89000, 'deskripsi' => 'Sekelompok sahabat dari Belantik merencanakan perampokan bank demi membiayai pendidikan Aini, putri salah satu dari mereka.'],
-            ];
-        $comedyBooks = [
             ['judul' => 'Ayah', 'harga' => 99000, 'deskripsi' => 'Sabari tetap merawat Amiru dan menyayangi Lena meski keluarganya terpisah oleh keadaan yang sulit.'],
             ['judul' => 'Sirkus Pohon', 'harga' => 100000, 'deskripsi' => 'Kehidupan warga Belantik saling terhubung melalui sebuah pohon delima, kisah cinta, dan upaya mereka mengubah nasib.'],
             ['judul' => 'Tenggelamnya Kapal Van der Wijck', 'harga' => 75000, 'deskripsi' => 'Zainuddin dan Hayati saling mencintai, tetapi hubungan mereka terhalang adat dan perbedaan kedudukan sosial.'],
@@ -74,20 +66,19 @@ class BukuSeeder extends Seeder
             ['judul' => 'The Book Thief', 'harga' => 149000, 'deskripsi' => 'Liesel mencuri dan membaca buku di Jerman Nazi, sementara keluarga asuhnya menyembunyikan seorang pria Yahudi.'],
         ];
 
-        $categoryIDs = Genre::pluck('id');
+        $genres = Genre::query()->get();
+        $bukuEntriesByGenre = collect($bukuEntries)->split($genres->count());
 
-        foreach ($hororBooks as $book) {
-            $horor->bukus()->updateOrCreate(
-                ['judul' => $book['judul']],
-                ['harga' => $book['harga'], 'deskripsi' => $book['deskripsi']],
-            );
-        }
+        foreach ($bukuEntriesByGenre as $genreIndex => $genreBukuEntries) {
+            $genre = $genres->get((int) $genreIndex);
 
-        foreach ($comedyBooks as $book) {
-            $comedy->bukus()->updateOrCreate(
-                ['judul' => $book['judul']],
-                ['harga' => $book['harga'], 'deskripsi' => $book['deskripsi']],
-            );
+            Buku::factory()
+                ->count($genreBukuEntries->count())
+                ->sequence(...$genreBukuEntries->values()->all())
+                ->for(Genre::factory())
+                ->recycle($genre)
+                ->tanpaCover()
+                ->create();
         }
     }
 }
